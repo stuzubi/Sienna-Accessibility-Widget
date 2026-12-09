@@ -6,7 +6,7 @@ import superFocusIcon from "../icons/superFocusIcon.svg"
 
 export default [
     {
-        label: 'Super Focus',
+        label: 'Highlight Focus',
         key: 'super-focus',
         icon: superFocusIcon,
     },
