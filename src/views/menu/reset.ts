@@ -1,11 +1,15 @@
-import { saveUserSettings, userSettings } from "@/globals/userSettings";
+import { saveUserSettings, setUserProfile, userSettings } from "@/globals/userSettings";
 import runAccessibility from "./runAccessibility";
+import toggleScreenReader from "./toggleScreenReader";
 
 export default function reset() {
-    document?.querySelectorAll(".asw-selected")?.forEach(el => el?.classList?.remove("asw-selected"))
+    const screenReaderEnabled = userSettings?.states?.['screen-reader']
 
-    userSettings.states = {};
+    document?.querySelectorAll(".asw-selected")?.forEach(el => el?.classList?.remove("asw-selected"));
+    setUserProfile('', {});
     runAccessibility();
 
-    saveUserSettings();
+    if(screenReaderEnabled) {
+        toggleScreenReader(false);
+    }
 }

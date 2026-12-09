@@ -1,5 +1,6 @@
 import { injectToolCSS } from "../utils/cssGenerator";
 import IToolConfig from "../types/IToolConfig";
+import isMobile from "../utils/isMobile";
 
 export const bigCursorConfig: IToolConfig = {
     id: "big-cursor",
@@ -11,6 +12,10 @@ export const bigCursorConfig: IToolConfig = {
 }
 
 export default function bigCursor(enable=false) {
+    if (enable && isMobile()) {
+        enable = false;
+    }
+
     injectToolCSS({
         ...bigCursorConfig,
         enable

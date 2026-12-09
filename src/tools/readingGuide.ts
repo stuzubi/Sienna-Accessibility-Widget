@@ -1,7 +1,13 @@
 import template from "./readingGuide.html";
 import css from "./readingGuide.css";
 
+import isMobile from "../utils/isMobile";
+
 export default function readingGuide(enable=false) {
+    if (enable && isMobile()) {
+        enable = false;
+    }
+    
     let guide = document.querySelector('.asw-rg-container');
 
     if(enable) {

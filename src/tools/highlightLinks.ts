@@ -1,4 +1,5 @@
 import { injectToolCSS } from "../utils/cssGenerator";
+
 import { LINKS_SELECTORS } from "../enum/Selectors";
 import IToolConfig from "../types/IToolConfig";
 

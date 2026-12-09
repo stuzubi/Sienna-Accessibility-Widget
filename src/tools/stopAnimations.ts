@@ -6,10 +6,11 @@ export const stopAnimationsConfig: IToolConfig = {
     selector: `html`,
     childrenSelector: ['*'],
     styles: {
-        'transition': 'none',
-        'animation-fill-mode': 'forwards',
-        'animation-iteration-count': '1',
-        'animation-duration': '.01s'
+        'transition': 'none !important',
+        'animation': 'none !important',
+        'animation-fill-mode': 'forwards !important',
+        'animation-iteration-count': '1 !important',
+        'animation-duration': '0.01s !important'
     }
 }
 

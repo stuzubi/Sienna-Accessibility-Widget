@@ -1,10 +1,13 @@
 {
   "name": "sienna-accessibility",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "description": "Sienna: Accessibility Website Widget",
   "main": "dist/sienna-accessibility.cjs.js",
   "module": "dist/sienna-accessibility.esm.js",
   "unpkg": "dist/sienna-accessibility.umd.js",
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "watch": "node esbuild.config.js --watch",
     "build": "node esbuild.config.js --minify",

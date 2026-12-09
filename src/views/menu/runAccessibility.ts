@@ -4,10 +4,10 @@ import {
 
 import adjustFontSize from "@/tools/adjustFontSize";
 import renderTools from "./renderTools";
-import enableContrast from '@/tools/enableContrast';
+import renderFilter from './renderFilter';
 
 export default function runAccessibility() {
     adjustFontSize(userSettings?.states?.fontSize);
     renderTools();
-    enableContrast(userSettings?.states?.contrast);
+    renderFilter();
 }

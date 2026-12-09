@@ -1,3 +1,4 @@
+
 import { 
     userSettings
 } from '@/globals/userSettings';
@@ -12,8 +13,14 @@ import adjustLetterSpacing from "@/tools/adjustLetterSpacing";
 import adjustLineHeight from "@/tools/adjustLineHeight";
 import adjustFontWeight from "@/tools/adjustFontWeight";
 
+import screenReader from "../../tools/screenReader";
+import hideImages from "../../tools/hideImages";
+import imageTooltips from "../../tools/imageTooltips";
+import superFocus from "../../tools/superFocus";
+import magnifier from "../../tools/magnifier";
+
 export default function renderTools() {
-    const states = userSettings?.states;
+    let { states = {} } = userSettings;
 
     highlightTitle(states['highlight-title']);
     highlightLinks(states['highlight-links']);
@@ -27,4 +34,9 @@ export default function renderTools() {
     readingGuide(states['readable-guide']);
     stopAnimations(states['stop-animations']);
     bigCursor(states['big-cursor']);
+    screenReader(states['screen-reader']);
+    hideImages(states['hide-images']);
+    imageTooltips(states['image-tooltips']);
+    superFocus(states['super-focus']);
+    magnifier(states['magnifier']);
 }
