@@ -48,12 +48,6 @@ export default function superFocus(enable = false) {
         (window as any).__asw__onFocusInSuperFocus = (event: FocusEvent) => {
             const target = event.target as HTMLElement;
 
-            // Ignore if focus is on the widget itself or hidden elements
-            if (target.closest('.asw-widget') || target.closest('.asw-menu')) {
-                highlight.classList.remove('active');
-                return;
-            }
-
             const rect = target.getBoundingClientRect();
             
             // Add a bit of padding to the highlight

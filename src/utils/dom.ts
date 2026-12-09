@@ -70,10 +70,15 @@ export function getFullSentence(node: HTMLElement): string {
 }
 
 /**
- * Scrolls to an element and highlights it temporarily.
+ * Scrolls to an element, moves keyboard focus to it and highlights it temporarily.
  */
 export function scrollToElement(el: HTMLElement) {
     el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+    if (el.tabIndex < 0 && !el.hasAttribute('tabindex')) {
+        el.setAttribute('tabindex', '-1');
+    }
+    el.focus({ preventScroll: true });
 
     const originalOutline = el.style.outline;
     const originalTransition = el.style.transition;

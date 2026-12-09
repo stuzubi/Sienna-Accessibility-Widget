@@ -10,7 +10,7 @@
 
 const SCOPE = "html.aws-filter";
 
-// The widget's own UI keeps its look.
+// The page rules skip the widget's own UI, which gets the matching theme from widgetThemeCSS.
 export const WIDGET_ROOTS = [
     ".asw-container",
     ".asw-rg-container",
@@ -102,6 +102,79 @@ ${SCOPE} body a[href]${NOT_WIDGET} {
 }
 ${SCOPE} body :is(${MEDIA})${NOT_WIDGET} {
     border-color: ${text} !important;
+}
+${widgetThemeCSS({ background, surfaceBackground, text })}`;
+}
+
+// Repeated classes outrank the widget's own stylesheet, which sits later in the document.
+const MENU = `${SCOPE} body .asw-container.asw-container`;
+const STRUCTURE = `${SCOPE} body .asw-structure-modal.asw-structure-modal`;
+
+/**
+ * The menu, its button and the page structure dialog in the contrast theme: plain theme background,
+ * controls on the surface color with a solid border, the selected state as a thick outline.
+ */
+function widgetThemeCSS({ background, surfaceBackground, text }: Omit<IContrastTheme, "translucentBackground">): string {
+    const controls = [
+        ".asw-card", ".asw-btn", ".asw-profile-btn", ".asw-select", ".asw-menu-reset", ".asw-menu-close",
+        ".asw-plus", ".asw-minus", ".asw-adjust-font", ".asw-menu-reset-footer-btn", ".asw-profile-icon",
+        ".asw-profile-toggle",
+    ].join(", ");
+
+    return `
+${MENU} :is(.asw-menu, .asw-menu-header, .asw-menu-btn),
+${STRUCTURE}, ${STRUCTURE} :is(.asw-structure-header, .asw-tabs-nav, .asw-tab-btn.asw-active) {
+    background: ${background} !important;
+    box-shadow: none !important;
+}
+${MENU} :is(${controls}),
+${STRUCTURE} :is(.asw-structure-item, .asw-structure-tag) {
+    background: ${surfaceBackground} !important;
+    border: 2px solid ${text} !important;
+    box-shadow: none !important;
+}
+${MENU}, ${MENU} *, ${STRUCTURE}, ${STRUCTURE} * {
+    color: ${text} !important;
+    -webkit-text-fill-color: ${text} !important;
+    opacity: 1 !important;
+}
+${MENU} :is(svg:not([fill=none]), svg [fill]:not([fill=none])),
+${STRUCTURE} :is(svg:not([fill=none]), svg [fill]:not([fill=none])) {
+    fill: ${text} !important;
+}
+${MENU} :is(svg, svg *)[stroke]:not([stroke=none]), ${STRUCTURE} :is(svg, svg *)[stroke]:not([stroke=none]) {
+    stroke: ${text} !important;
+}
+${MENU} .asw-profile-toggle::after {
+    background: ${text} !important;
+    box-shadow: none !important;
+}
+${MENU} .asw-profile-btn.asw-selected .asw-profile-toggle {
+    background: ${text} !important;
+}
+${MENU} .asw-profile-btn.asw-selected .asw-profile-toggle::after {
+    background: ${background} !important;
+}
+${MENU} .asw-menu-btn {
+    border-color: ${background} !important;
+    outline-color: ${text} !important;
+}
+${MENU} :is(.asw-btn, .asw-profile-btn).asw-selected {
+    outline: 4px solid ${text} !important;
+    outline-offset: 2px !important;
+}
+${MENU} :is(.asw-btn, .asw-profile-btn).asw-selected::after {
+    background: ${text} !important;
+    color: ${background} !important;
+    -webkit-text-fill-color: ${background} !important;
+    border-color: ${background} !important;
+}
+${MENU} :focus-visible, ${STRUCTURE} :focus-visible {
+    outline: 3px dashed ${text} !important;
+    outline-offset: 3px !important;
+}
+${MENU} .asw-overlay {
+    background: transparent !important;
 }
 `;
 }

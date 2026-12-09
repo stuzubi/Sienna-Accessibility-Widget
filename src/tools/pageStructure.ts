@@ -1,7 +1,8 @@
 import { injectToolCSS } from "../utils/cssGenerator";
 import { t } from "../i18n/translate";
 import visitIcon from "../icons/visitIcon";
-import toggle from "../views/menu/toggleMenu";
+import toggleMenu from "../views/menu/toggleMenu";
+import { $widget } from "../views/widget/widget";
 import { HEADER_SELECTORS, LANDMARK_SELECTORS, LINKS_SELECTORS } from "../enum/Selectors";
 import { scrollToElement } from "../utils/dom";
 
@@ -202,6 +203,30 @@ export const pageStructureConfig = {
             background: rgba(8, 72, 202, 0.1);
             color: #0848ca;
         }
+        .asw-structure-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+            min-width: 0;
+            cursor: pointer;
+            background: transparent;
+            border: none;
+            padding: 0;
+            font: inherit;
+            color: inherit;
+            text-align: left;
+        }
+        .asw-structure-content {
+            zoom: var(--asw-zoom, 1);
+        }
+        .asw-structure-modal :focus-visible {
+            outline: 3px solid #0848ca !important;
+            outline-offset: 2px !important;
+        }
+        .asw-structure-header :focus-visible {
+            outline-color: #fff !important;
+        }
         .asw-structure-overlay {
             position: fixed;
             top: 0;
@@ -229,13 +254,14 @@ export default function pageStructure(enable = false) {
     modal.setAttribute('role', 'dialog');
     modal.setAttribute('aria-modal', 'true');
     modal.setAttribute('aria-labelledby', 'asw-structure-title');
+    modal.lang = $widget?.lang || document.documentElement.lang;
 
     const header = document.createElement('div');
     header.className = 'asw-structure-header';
     header.innerHTML = `
-        <div id="asw-structure-title" class="asw-structure-title">${t('Page Structure')}</div>
-        <button class="asw-structure-close" aria-label="${t('Close')}">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+        <div id="asw-structure-title" class="asw-structure-title" role="heading" aria-level="2">${t('Page Structure')}</div>
+        <button type="button" class="asw-structure-close" aria-label="${t('Close')}">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
                 <path d ="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/>
             </svg>
         </button>
@@ -309,12 +335,14 @@ export default function pageStructure(enable = false) {
     // Create Tabs and Panels
     sections.forEach((s, index) => {
         const btn = document.createElement('button');
+        btn.type = 'button';
         btn.id = `asw-tab-${s.id}`;
         btn.className = 'asw-tab-btn' + (index === 0 ? ' asw-active' : '');
         btn.textContent = s.name;
         btn.setAttribute('role', 'tab');
         btn.setAttribute('aria-selected', index === 0 ? 'true' : 'false');
         btn.setAttribute('aria-controls', `asw-panel-${s.id}`);
+        btn.tabIndex = index === 0 ? 0 : -1;
 
         const panel = document.createElement('div');
         panel.id = `asw-panel-${s.id}`;
@@ -324,15 +352,35 @@ export default function pageStructure(enable = false) {
         panel.appendChild(s.element);
 
         btn.addEventListener('click', () => {
-            modal.querySelectorAll('.asw-tab-btn').forEach(b => {
+            modal.querySelectorAll<HTMLElement>('.asw-tab-btn').forEach(b => {
                 b.classList.remove('asw-active');
                 b.setAttribute('aria-selected', 'false');
+                b.tabIndex = -1;
             });
             modal.querySelectorAll('.asw-tab-content').forEach(p => p.classList.add('asw-hidden'));
 
             btn.classList.add('asw-active');
             btn.setAttribute('aria-selected', 'true');
+            btn.tabIndex = 0;
             panel.classList.remove('asw-hidden');
+        });
+
+        // Tabs are one stop for Tab; the arrow keys, Home and End move between them.
+        btn.addEventListener('keydown', (event: KeyboardEvent) => {
+            const tabs = Array.from(tabsNav.querySelectorAll<HTMLElement>('.asw-tab-btn'));
+            const current = tabs.indexOf(btn);
+            const next = {
+                ArrowRight: tabs[(current + 1) % tabs.length],
+                ArrowLeft: tabs[(current - 1 + tabs.length) % tabs.length],
+                Home: tabs[0],
+                End: tabs[tabs.length - 1],
+            }[event.key];
+
+            if (next) {
+                event.preventDefault();
+                next.focus();
+                next.click();
+            }
         });
 
         tabsNav.appendChild(btn);
@@ -348,22 +396,41 @@ export default function pageStructure(enable = false) {
     document.body.appendChild(overlay);
     document.body.appendChild(modal);
 
-    const closePageStructure = () => {
+    const trigger = document.querySelector<HTMLElement>('.asw-menu .asw-btn[data-key="page-structure"]');
+
+    const closePageStructure = ({ restoreFocus = true } = {}) => {
         modal.remove();
         overlay.remove();
-
-        // Remove selected class from the page-structure button
-        const menuContainer = document.querySelector('.asw-menu')?.parentElement;
-        if (menuContainer) {
-            const triggerBtn = menuContainer.querySelector('.asw-btn[data-key="page-structure"]');
-            if (triggerBtn) {
-                triggerBtn.classList.remove('asw-selected');
-            }
-        }
+        if (restoreFocus) trigger?.focus();
     };
 
-    header.querySelector('.asw-structure-close')?.addEventListener('click', closePageStructure);
-    overlay.addEventListener('click', closePageStructure);
+    header.querySelector('.asw-structure-close')?.addEventListener('click', () => closePageStructure());
+    overlay.addEventListener('click', () => closePageStructure());
+
+    // Escape closes the dialog; Tab and Shift+Tab stay inside it.
+    modal.addEventListener('keydown', (event: KeyboardEvent) => {
+        if (event.key === 'Escape') {
+            event.stopPropagation();
+            closePageStructure();
+            return;
+        }
+
+        if (event.key !== 'Tab') return;
+
+        const focusable = Array.from(modal.querySelectorAll<HTMLElement>('button')).filter((el) => el.getClientRects().length > 0);
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+
+        if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last?.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first?.focus();
+        }
+    });
+
+    (modal.querySelector<HTMLElement>('.asw-tab-btn') || header.querySelector<HTMLElement>('.asw-structure-close'))?.focus();
 
     function createSection() {
         const div = document.createElement('div');
@@ -375,23 +442,26 @@ export default function pageStructure(enable = false) {
         const item = document.createElement('div');
         item.className = 'asw-structure-item';
 
-        const content = document.createElement('div');
-        content.style.display = 'flex';
-        content.style.alignItems = 'center';
-        content.style.gap = '12px';
-        content.style.flex = '1';
-        content.style.cursor = 'pointer';
+        const content = document.createElement('button');
+        content.type = 'button';
+        content.className = 'asw-structure-link';
 
-        content.innerHTML = `
-            <span class="asw-structure-tag">${tag}</span>
-            <span class="asw-structure-text">${text}</span>
-        `;
+        const tagEl = document.createElement('span');
+        tagEl.className = 'asw-structure-tag';
+        tagEl.textContent = tag;
+
+        const textEl = document.createElement('span');
+        textEl.className = 'asw-structure-text';
+        textEl.textContent = text.trim();
+
+        content.append(tagEl, ' ', textEl);
 
         const actions = document.createElement('div');
         actions.className = 'asw-structure-actions';
 
         if (visitUrl) {
             const vBtn = document.createElement('button');
+            vBtn.type = 'button';
             vBtn.className = 'asw-action-btn';
             vBtn.innerHTML = `
                 <span>${t('Visit link')}</span>
@@ -410,15 +480,9 @@ export default function pageStructure(enable = false) {
         item.appendChild(actions);
 
         const handler = () => {
+            closePageStructure({ restoreFocus: false });
+            toggleMenu(false, { restoreFocus: false });
             onClick();
-            
-            closePageStructure();
-
-            // Hide main menu
-            const menuContainer = document.querySelector('.asw-menu')?.parentElement;
-            if (menuContainer) {
-                toggle(menuContainer as HTMLElement, false);
-            }
         };
 
         content.addEventListener('click', handler);

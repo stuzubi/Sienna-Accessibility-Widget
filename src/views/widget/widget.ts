@@ -3,6 +3,7 @@ import template from "./widget.html";
 import css from "./widget.css";
 import { openMenu } from "../menu/menu";
 import translateWidget from "../menu/translateWidget";
+import { userSettings } from "@/globals/userSettings";
 
 import {
     pluginConfig
@@ -13,6 +14,8 @@ export let $widget: HTMLElement;
 export function renderWidget() {
     $widget = document.createElement("div");
     $widget.classList.add("asw-container");
+    // The widget speaks its menu language, which can differ from the page's.
+    $widget.lang = userSettings.lang || pluginConfig.lang || "en";
     $widget.innerHTML = `<style>${css}</style>${template}`;
 
     const $btn: HTMLElement = $widget.querySelector(".asw-menu-btn");

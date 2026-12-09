@@ -5,11 +5,12 @@ import translateWidget from "./translateWidget";
 export let $menu;
 
 export function openMenu() {
-    if($menu) {
+    if ($menu) {
         toggleMenu();
     } else {
         $menu = renderMenu();
+        toggleMenu(true);
     }
-    
+
     translateWidget();
 }

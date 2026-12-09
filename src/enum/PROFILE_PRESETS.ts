@@ -42,7 +42,7 @@ export const PROFILES: IProfile[] = [
         icon: visuallyImpairedIcon,
         settings: {
             contrast: 'high-contrast',
-            'font-size': 1.2,
+            fontSize: 1.2,
             'big-cursor': true,
             'readable-font': true,
         }

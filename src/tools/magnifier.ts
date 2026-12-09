@@ -78,10 +78,9 @@ export default function magnifier(enable = false) {
             if (!mirror) return;
             mirror.innerHTML = '';
             
-            // Clone everything except the widget and menu to avoid hall-of-mirrors effect
+            // Clone everything except the lens itself, which would show itself again and again
             const content = document.body.cloneNode(true) as HTMLElement;
-            const widgetToRemove = content.querySelector('.asw-widget, .asw-menu, .asw-magnifier-lens');
-            if (widgetToRemove) widgetToRemove.remove();
+            content.querySelector('.asw-magnifier-lens')?.remove();
             
             // Remove other transient accessibility elements if they exist
             content.querySelectorAll('.asw-super-focus-highlight, .asw-reading-guide').forEach(el => el.remove());

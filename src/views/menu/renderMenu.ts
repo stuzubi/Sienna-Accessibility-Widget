@@ -26,18 +26,55 @@ import VISUAL_PRESETS from "@/enum/VISUAL_PRESETS";
 import EXTRA_PRESETS from "@/enum/EXTRA_PRESETS";
 import runAccessibility from "./runAccessibility";
 import toggleScreenReader from "./toggleScreenReader";
+import { announce, announceState } from "@/tools/screenReader";
+
+function activeProfile(): string | undefined {
+    const settings = userSettings as { activeProfile?: string; states?: { activeProfile?: string } };
+    return settings.activeProfile || settings.states?.activeProfile;
+}
+
+/**
+ * Shows the saved settings on the menu's toggles: the check mark for sighted users, aria-pressed for
+ * screen readers. Page Structure opens a dialog and has no state.
+ */
+export function syncMenuState($root: ParentNode = document) {
+    const states: Record<string, unknown> = userSettings.states || {};
+
+    $root.querySelectorAll<HTMLElement>(".asw-menu .asw-btn").forEach((btn) => {
+        const key = btn.dataset.key;
+        if (key === "page-structure") return;
+
+        const isActive = btn.classList.contains("asw-filter") ? states.contrast === key : !!states[key];
+        btn.classList.toggle("asw-selected", isActive);
+        btn.setAttribute("aria-pressed", String(isActive));
+    });
+
+    $root.querySelectorAll<HTMLElement>(".asw-menu .asw-profile-btn").forEach((btn) => {
+        const isActive = activeProfile() === btn.dataset.key;
+        btn.classList.toggle("asw-selected", isActive);
+        btn.setAttribute("aria-pressed", String(isActive));
+    });
+
+    const fontSize = Number(states.fontSize) || 1;
+    $root.querySelectorAll(".asw-menu .asw-amount").forEach((el) => {
+        el.textContent = `${Math.round(fontSize * 100)}%`;
+    });
+}
+
+function focusableIn($el: HTMLElement): HTMLElement[] {
+    return Array.from($el.querySelectorAll<HTMLElement>("button, select, [href], input, [tabindex]:not([tabindex='-1'])"))
+        .filter((el) => !el.hasAttribute("disabled") && el.getClientRects().length > 0);
+}
 
 function renderProfiles() {
     return PROFILES.map(profile => {
-        const settings = userSettings;
-        const isActive = settings?.states?.activeProfile === profile.key;
+        const isActive = activeProfile() === profile.key;
         return `
             <button class="asw-profile-btn ${isActive ? 'asw-selected' : ''}" 
                  data-key="${profile.key}" 
                  type="button"
-                 aria-label="${t(profile.label)}"
                  aria-pressed="${isActive}">
-                <div class="asw-profile-icon">
+                <div class="asw-profile-icon" aria-hidden="true">
                     ${profile.icon}
                 </div>
                 <div class="asw-profile-content">
@@ -54,7 +91,7 @@ export default function renderMenu() {
     const $container: HTMLElement = document.createElement("div");
     $container.innerHTML = `<style>${css}</style>` + template;
 
-    const $menu = $container.querySelector(".asw-menu");
+    const $menu = $container.querySelector<HTMLElement>(".asw-menu");
     if (pluginConfig?.position?.includes("right")) {
         $menu.style.right = '0px';
         $menu.style.left = 'auto';
@@ -66,25 +103,7 @@ export default function renderMenu() {
     $menu.querySelector(".contrast").innerHTML = renderButtons(FilterButtons, 'asw-filter');
     $menu.querySelector(".profiles").innerHTML = renderProfiles();
 
-    // *** States UI Rendering ***
-    const states = userSettings?.states;
-
-    const fontSize = Number(states?.fontSize) || 1;
-    if (fontSize != 1) {
-        $menu.querySelector(".asw-amount").innerHTML = `${fontSize * 100}%`;
-    }
-
-    if (states) {
-        const buttons = Array.from($menu.querySelectorAll('.asw-btn'));
-
-        Object.entries(states).forEach(([key, value]) => {
-            if (value && key !== "fontSize") {
-                const selector = key === "contrast" ? states[key] : key;
-                const btn = buttons.find(b => b.dataset.key === selector);
-                if (btn) btn.classList.add("asw-selected");
-            }
-        });
-    }
+    syncMenuState($container);
 
     // *** Translations ***
     if (!userSettings.lang && pluginConfig?.lang) {
@@ -103,14 +122,33 @@ export default function renderMenu() {
         changeLanguage(event.target.value);
     });
 
-    if (userSettings.states.activeProfile) {
-        $menu.querySelector(`.asw-profile-btn[data-key="${userSettings.states.activeProfile}"]`)?.classList?.add("asw-selected");
-    }
-
     // *** Utils ***
     $container.querySelectorAll('.asw-menu-close, .asw-overlay').forEach((el) =>
-        el.addEventListener('click', toggleMenu)
+        el.addEventListener('click', () => toggleMenu(false))
     );
+
+    // Escape closes the dialog; Tab and Shift+Tab stay inside it.
+    $menu.addEventListener("keydown", (event: KeyboardEvent) => {
+        if (event.key === "Escape") {
+            event.stopPropagation();
+            toggleMenu(false);
+            return;
+        }
+
+        if (event.key !== "Tab") return;
+
+        const focusable = focusableIn($menu);
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+
+        if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last?.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first?.focus();
+        }
+    });
 
     $container.querySelectorAll('.asw-menu-reset').forEach((el) =>
         el.addEventListener('click', reset)
@@ -132,10 +170,10 @@ export default function renderMenu() {
             fontSize = Math.min(fontSize, 2);
             fontSize = Number(fontSize.toFixed(2));
 
-            document.querySelector(".asw-amount").textContent = `${(fontSize * 100).toFixed(0)}%`;
-
             adjustFontSize(fontSize);
             userSettings.states.fontSize = fontSize;
+            syncMenuState();
+            announce(`${Math.round(fontSize * 100)}%`);
 
             saveUserSettings();
         });
@@ -145,42 +183,17 @@ export default function renderMenu() {
         el.addEventListener("click", () => {
             let key = el.dataset.key;
             let profile = PROFILES.find(p => p.key === key);
-            let isSelected = !el.classList.contains("asw-selected");
-
-            // Deselect all profiles
-            $menu.querySelectorAll(".asw-profile-btn").forEach((pEl: HTMLElement) => {
-                pEl.classList.remove("asw-selected");
-            });
+            const isSelected = activeProfile() !== key;
 
             if (isSelected) {
-                el.classList.add("asw-selected");
-
-                // Apply profile settings
-                setUserProfile(key, profile.settings);
+                setUserProfile(key, { ...profile.settings });
             } else {
-                // Revert all settings the profile had applied
-                const revertSettings: { [key: string]: any } = {};
-                for (const settingKey in profile.settings) {
-                    revertSettings[settingKey] = settingKey === 'contrast' ? false : false;
-                }
-
-                setUserProfile('', {})
+                setUserProfile('', {});
             }
 
-            // Sync UI for all buttons
-            let updatedSettings = userSettings;
-            $menu.querySelectorAll(".asw-btn").forEach((btn: HTMLElement) => {
-                let btnKey = btn.dataset.key;
-                let active = updatedSettings.states[btnKey];
-
-                if (btn.classList.contains('asw-filter')) {
-                    btn.classList.toggle('asw-selected', updatedSettings.states.contrast === btnKey);
-                } else {
-                    btn.classList.toggle('asw-selected', !!active);
-                }
-            });
-
+            syncMenuState();
             runAccessibility();
+            announceState(el);
 
             if(profile.settings['screen-reader']) {
                 toggleScreenReader(userSettings?.states?.['screen-reader']);
@@ -191,35 +204,26 @@ export default function renderMenu() {
     $menu.querySelectorAll(".asw-btn").forEach((el: HTMLElement) => {
         el.addEventListener("click", () => {
             const key = el.dataset.key;
-            const isSelected = !el.classList.contains("asw-selected");
 
-            // --- Contrast ---
-            if (el.classList.contains("asw-filter")) {
-                $menu.querySelectorAll(".asw-filter").forEach((el: HTMLElement) =>
-                    el.classList.remove("asw-selected")
-                );
-
-                if (isSelected) {
-                    el.classList.add("asw-selected");
-                }
-
-                userSettings.states.contrast = isSelected ? key : false;
-                renderFilter();
-
-                saveUserSettings();
-
-                return;
-            } else if (key === "page-structure") {
-                el.classList.toggle('asw-selected', isSelected);
-
+            if (key === "page-structure") {
                 pageStructure(true);
+                return;
             }
 
-            el.classList.toggle("asw-selected", isSelected);
-            userSettings.states[key] = isSelected;
-            renderTools();
+            if (el.classList.contains("asw-filter")) {
+                userSettings.states.contrast = userSettings.states.contrast === key ? false : key;
+                syncMenuState();
+                renderFilter();
+            } else {
+                userSettings.states[key] = !userSettings.states[key];
+                syncMenuState();
+                renderTools();
+            }
 
             saveUserSettings();
+
+            // The screen reader announces its own switch.
+            if (key !== "screen-reader") announceState(el);
         });
     });
 

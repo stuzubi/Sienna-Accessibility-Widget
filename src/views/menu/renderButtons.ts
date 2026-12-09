@@ -15,9 +15,8 @@ export default function renderButtons(buttons, btnClass?:string) {
                     type="button" 
                     data-key="${ x.key }" 
                     title="${ x.label }"
-                    aria-label="${ x.label }"
-                    aria-pressed="${ isActive }">
-                ${ x.icon }
+                    ${ x.key === "page-structure" ? "" : `aria-pressed="${ isActive }"` }>
+                <span aria-hidden="true">${ x.icon }</span>
                 <span class="asw-translate">${ x.label }</span>
             </button>
         `;

@@ -17,8 +17,9 @@ export default function translateWidget(): void {
         el.textContent = getTranslatedLabel(el, text);
     });
 
-    $widget.querySelectorAll<HTMLElement>("[title]").forEach((el) => {
-        const title = el.getAttribute("title") || "";
-        el.setAttribute("title", getTranslatedLabel(el, title));
+    $widget.querySelectorAll<HTMLElement>("[title], [aria-label]").forEach((el) => {
+        const label = getTranslatedLabel(el, el.getAttribute("title") || el.getAttribute("aria-label") || "");
+        if (el.hasAttribute("title")) el.setAttribute("title", label);
+        if (el.hasAttribute("aria-label")) el.setAttribute("aria-label", label);
     });
 }

@@ -5,6 +5,7 @@ import {
 import { LANGUAGES } from "./Languages";
 import translateWidget from "@/views/menu/translateWidget";
 import { $menu } from "@/views/menu/menu";
+import { $widget } from "@/views/widget/widget";
 
 export function changeLanguage(newLang) {
     newLang = String(newLang || "").toLowerCase();
@@ -21,6 +22,7 @@ export function changeLanguage(newLang) {
             $lang.value = newLang;
         }
 
+        if ($widget) $widget.lang = newLang;
         translateWidget();
         saveUserSettings();
     }
