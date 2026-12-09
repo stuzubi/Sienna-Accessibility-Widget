@@ -1,5 +1,5 @@
-import { TEXT_SELECTORS } from "./Selectors";
 import IToolConfig from "../types/IToolConfig";
+import { contrastThemeCSS } from "./contrastTheme";
 
 export interface IFilters {
     [key: string]: IToolConfig
@@ -7,20 +7,10 @@ export interface IFilters {
 
 export const FILTERS: IFilters = {
     'dark-contrast': {
-        styles: {
-            'color': '#FFF',
-            'fill': '#FFF',
-            'background-color': '#000'
-        },
-        childrenSelector: TEXT_SELECTORS
+        css: contrastThemeCSS({ background: '#000', surfaceBackground: '#1A1A1A', translucentBackground: 'rgba(0, 0, 0, .75)', text: '#FFF' })
     },
     'light-contrast': {
-        styles: {
-            'color': '#000',
-            'fill': '#000',
-            'background-color': '#FFF'
-        },
-        childrenSelector: TEXT_SELECTORS
+        css: contrastThemeCSS({ background: '#FFF', surfaceBackground: '#EFEFEF', translucentBackground: 'rgba(255, 255, 255, .75)', text: '#000' })
     },
     'high-contrast': {
         styles: {

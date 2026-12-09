@@ -4,12 +4,13 @@ import {
 } from '@/globals/userSettings';
 import { generateCSSFromConfig } from "../../utils/cssGenerator"
 import { FILTERS, SVG_FILTERS } from "../../enum/Filters";
+import { disableBackgroundMarking, enableBackgroundMarking } from "../../utils/backgroundMarker";
+
+const THEMES_USING_BACKGROUND_MARKS = ["dark-contrast", "light-contrast"];
 
 export default function renderFilter() {
     let { states } = userSettings
     let { contrast } = states;
-
-    console.log(contrast);
 
     // Inject SVG filters if not present
     if (!document.getElementById('asw-filters-svg')) {
@@ -22,6 +23,12 @@ export default function renderFilter() {
         document.body.insertBefore(div, document.body.firstChild);
     }
 
+    if (THEMES_USING_BACKGROUND_MARKS.includes(contrast)) {
+        enableBackgroundMarking();
+    } else {
+        disableBackgroundMarking();
+    }
+
     let css = "";
 
     let filter = FILTERS[contrast];
@@ -32,8 +39,6 @@ export default function renderFilter() {
             selector: `html.aws-filter`
         })
     }
-
-    console.log("css", css)
 
     addStylesheet({
         css,

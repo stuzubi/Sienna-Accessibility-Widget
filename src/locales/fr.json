@@ -53,5 +53,7 @@
     "Landmarks": "Repères",
     "Links": "Liens",
     "Focus element": "Élément ciblé",
-    "Visit link": "Visiter le lien"
+    "Visit link": "Visiter le lien",
+    "Screen Reader Enabled": "Lecteur d’écran activé",
+    "Screen Reader Disabled": "Lecteur d’écran désactivé"
 }

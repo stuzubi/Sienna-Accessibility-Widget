@@ -4,9 +4,6 @@ import { t } from "../i18n/translate";
 import { getFullSentence } from "../utils/dom";
 import { speak, stopSpeaking } from "../utils/speech";
 
-import { 
-    userSettings
-} from '@/globals/userSettings';
 
 let lastHighlightedElement: HTMLElement | null = null;
 
@@ -22,13 +19,9 @@ function resetHighlight(element: HTMLElement | null) {
 }
 
 function handleSpeak(text: string, element: HTMLElement, highlight: boolean = true) {
-  const settings = userSettings;
-  const lang = settings.lang || 'en';
-
   resetHighlight(lastHighlightedElement);
 
   speak(text, {
-    lang,
     onStart: () => {
       if (highlight && element) {
         element.classList.add('asw-reading');

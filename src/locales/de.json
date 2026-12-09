@@ -54,5 +54,7 @@
     "Landmarks": "Orientierungspunkte",
     "Links": "Links",
     "Focus element": "Element fokussieren",
-    "Visit link": "Link besuchen"
+    "Visit link": "Link besuchen",
+    "Screen Reader Enabled": "Bildschirmleser aktiviert",
+    "Screen Reader Disabled": "Bildschirmleser deaktiviert"
 }
