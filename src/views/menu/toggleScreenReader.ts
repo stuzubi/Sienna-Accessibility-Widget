@@ -9,9 +9,9 @@ export default function toggleScreenReader(enable = false) {
   }
 
   if (enable) {
-    speak(t("Sienna Screen Reader Enabled"));
+    speak(t("Screen Reader Enabled"));
   } else {
     stopSpeaking();
-    speak(t("Sienna Screen Reader Disabled"));
+    speak(t("Screen Reader Disabled"));
   }
 }

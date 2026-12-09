@@ -14,7 +14,7 @@ export interface PrivateSpeechOptions {
  */
 export function speak(text: string, options: PrivateSpeechOptions = {}) {
     if (!('speechSynthesis' in window)) {
-        console.error('Sienna: SpeechSynthesis not supported.');
+        console.error('Accessibility widget: SpeechSynthesis not supported.');
         return;
     }
 
