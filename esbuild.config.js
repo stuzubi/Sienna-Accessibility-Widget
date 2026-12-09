@@ -44,20 +44,18 @@ const baseConfig = {
   ],
   banner: {
     js: `/*!
- * Sienna Accessibility Widget v${packageJson.version}
- * (c) ${new Date().getFullYear()} ${packageJson.author}
+ * Accessibility Widget v${packageJson.version}
+ * Copyright 2025 ${packageJson.author}
  * License: ${packageJson.license}
- * Home Page: ${packageJson.homepage}
- * Repository: ${packageJson.repository.url}
  */`
   }
 };
 
 // Build targets
 const targets = {
-  esm: { format: 'esm', outfile: 'dist/sienna-accessibility.esm.js' },
-  cjs: { format: 'cjs', outfile: 'dist/sienna-accessibility.cjs.js' },
-  umd: { format: 'iife', outfile: 'dist/sienna-accessibility.umd.js', globalName: 'SiennaAccessibility' }
+  esm: { format: 'esm', outfile: 'dist/accessibility-widget.esm.js' },
+  cjs: { format: 'cjs', outfile: 'dist/accessibility-widget.cjs.js' },
+  umd: { format: 'iife', outfile: 'dist/accessibility-widget.umd.js', globalName: 'AccessibilityWidgetBundle' }
 };
 
 const buildTarget = targets[targetFormat];

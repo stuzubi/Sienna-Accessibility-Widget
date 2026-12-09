@@ -1,10 +1,11 @@
 {
-  "name": "sienna-accessibility",
+  "name": "accessibility-widget",
+  "private": true,
   "version": "2.1.0",
-  "description": "Sienna: Accessibility Website Widget",
-  "main": "dist/sienna-accessibility.cjs.js",
-  "module": "dist/sienna-accessibility.esm.js",
-  "unpkg": "dist/sienna-accessibility.umd.js",
+  "description": "Accessibility widget for websites",
+  "main": "dist/accessibility-widget.cjs.js",
+  "module": "dist/accessibility-widget.esm.js",
+  "unpkg": "dist/accessibility-widget.umd.js",
   "files": [
     "dist"
   ],
@@ -15,14 +16,13 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/bennyluk/Sienna-Accessibility-Widget.git"
+    "url": "git+https://github.com/stuzubi/Sienna-Accessibility-Widget.git"
   },
   "author": "Benny Luk",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/bennyluk/Sienna-Accessibility-Widget/issues"
+    "url": "https://github.com/stuzubi/Sienna-Accessibility-Widget/issues"
   },
-  "homepage": "https://accessibility-widget.pages.dev/",
   "devDependencies": {
     "@eslint/js": "^9.38.0",
     "esbuild": "0.25.1",

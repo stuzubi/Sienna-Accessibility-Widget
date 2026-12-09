@@ -1,41 +1,22 @@
-# 👩‍🦽 Sienna: Accessibility Widget for Websites
+# Accessibility Widget
 
-![Banner Image](banner.png)
+A self-hosted accessibility widget for websites: content, color and tool adjustments, accessibility profiles, a screen reader and 50+ languages. It loads as a single script and keeps its settings in `localStorage`.
 
-[![GitHub license](https://img.shields.io/github/license/bennyluk/Sienna-Accessibility-Widget)](https://github.com/bennyluk/Sienna-Accessibility-Widget/blob/master/LICENSE)
-[![GitHub release](https://img.shields.io/github/v/release/bennyluk/Sienna-Accessibility-Widget)](https://github.com/bennyluk/Sienna-Accessibility-Widget/releases)
-[![GitHub issues](https://img.shields.io/github/issues/bennyluk/Sienna-Accessibility-Widget)](https://github.com/bennyluk/Sienna-Accessibility-Widget/issues)
+## Build
 
-Sienna: accessibility widget for websites. easy to install, just copy and paste the plugin. Fast performance with lightweight plugin (~30kb).
+```bash
+npm ci
+npm run build
+```
 
-## 🎉 Getting Started
-[View Demo](https://accessibility-widget.pages.dev)
+The browser bundle is `dist/accessibility-widget.umd.js`. Embed it with a script tag:
 
-[Install the plugin quickly with just a copy and paste](https://accessibility-widget.pages.dev/#setup)
+```html
+<script src="/path/to/accessibility-widget.js" data-asw-position="bottom-right" data-asw-offset="20,20"></script>
+```
 
-## 🚀 Features
+## Origin and licence
 
-✅ **Multilingual Support**: Supports multiple languages to ensure a seamless user experience for all users.
+This is a fork of [bennyluk/Sienna-Accessibility-Widget](https://github.com/bennyluk/Sienna-Accessibility-Widget) at version 2.1.0, the last MIT-licensed release, with the upstream branding removed. Do not merge upstream 2.2.0 or later: those releases use a proprietary licence.
 
-✅ **Dyslexia Font**:  Dyslexia font to make reading easier for dyslexic users.
-
-✅ **Adjustable Font Size and Highlighting Text**: Users can easily adjust the font size and highlight text to their liking, making it easier to read content.
-
-✅ **Color Adjustments, Contrast, Saturation, and Monochrome**: Allows users to customize the color scheme of your website, making it easier for them to read and navigate.
-
-✅ **Reading Guide, Stop Animations, and Big Cursor**: Helpful tools like a reading guide, the ability to stop animations, and a big cursor to make browsing your website easier for users with visual impairments.
-
-## 📌 TODO
-
-- Accessibility Profiles
-- Screen Reader
-- Voice Navigation
-- Position of Button
-- Inject Icon in code
-- Support More Languages
-
-## 🤝 Contributing
-We welcome contributions from anyone who is interested in improving this. If you would like to contribute, please fork the repository and submit a pull request. ❤️
-
-## 🎓 License
-Sienna is released under the MIT License
+MIT, see [LICENSE](LICENSE).
